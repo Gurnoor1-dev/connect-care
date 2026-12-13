@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { addHours, format } from "date-fns";
+import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card } from "@/components/ui/card";
@@ -22,6 +22,11 @@ function normalizeTime(value: string) {
 
 function is24HourTime(value: string) {
   return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function oneHourLater(value: string) {
+  const [hours, minutes] = value.split(":").map(Number);
+  return `${String(hours + 1).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
 interface Slot {
@@ -148,12 +153,9 @@ export default function SpecialistAvailability() {
         available_date,
         day_of_week: dayOfWeekFromDate(available_date),
         start_time,
-        end_time: format(addHours(new Date(`2000-01-01T${start_time}:00`), 1), "HH:mm"),
+        end_time: oneHourLater(start_time),
         is_active: true,
       }))
-    );
-    const existingKeys = new Set(
-      [...slots, ...bulkSlots].map((slot) => `${slot.available_date}|${slot.start_time}`)
     );
     const dedupedBulkSlots = bulkSlots.filter((slot, index) => {
       const key = `${slot.available_date}|${slot.start_time}`;
@@ -203,7 +205,7 @@ export default function SpecialistAvailability() {
     }
 
     if (dedupedBulkSlots.length > 0) {
-      toast.success(`Added ${selectedTimes.length} time slots across ${selectedDateKeys.length} selected dates (${dedupedBulkSlots.length} new entries).`, { duration: 6000 });
+      toast.success(`Added ${dedupedBulkSlots.length} availability slots across ${selectedDateKeys.length} selected dates.`, { duration: 6000 });
     } else {
       toast.success("Availability saved", { duration: 5000 });
     }
@@ -277,7 +279,7 @@ export default function SpecialistAvailability() {
                 className="rounded-full border bg-muted/40 px-3 py-1.5 text-sm font-medium hover:bg-muted"
                 aria-label={`Remove ${time} time slot`}
               >
-                {time}–{format(addHours(new Date(`2000-01-01T${time}:00`), 1), "HH:mm")} ×
+                {time}–{oneHourLater(time)} ×
               </button>
             ))}
           </div>
