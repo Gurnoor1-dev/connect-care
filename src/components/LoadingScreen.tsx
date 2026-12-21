@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import logo from "@/assets/breatherise-logo.png";
 
 type LoadingScreenProps = { onComplete: () => void };
@@ -12,26 +12,19 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   useEffect(() => {
     let frame = 0;
     let finishTimer: ReturnType<typeof setTimeout> | undefined;
-    let last = 0;
-    let current = 0;
     const startedAt = performance.now();
-    const fillDuration = 4550;
+    const fillDuration = 4800;
     let cancelled = false;
 
     const paint = (now: number) => {
       if (cancelled) return;
       const elapsed = now - startedAt;
-      const target = easeInOutSine(elapsed / fillDuration) * 0.985;
-      const delta = last ? Math.min(64, now - last) : 16;
-      last = now;
+      const eased = easeInOutSine(elapsed / fillDuration);
+      // The easing curve itself provides the soft acceleration and deceleration;
+      // no random jumps or late catch-up are needed.
+      setProgress(Math.min(99, Math.floor(eased * 99)));
 
-      // Follow the eased target with a damped spring so the water and counter
-      // move continuously rather than jumping between random percentages.
-      current += (target - current) * (1 - Math.exp(-delta / 115));
-      if (elapsed >= fillDuration && current > 0.982) current = 0.985;
-      setProgress(Math.min(99, Math.floor(current * 100)));
-
-      if (elapsed < 4850) {
+      if (elapsed < 5000) {
         frame = requestAnimationFrame(paint);
       } else {
         setProgress(100);
@@ -53,7 +46,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
       role="status"
       aria-live="polite"
       aria-label={`Loading BreatheRise, ${progress} percent`}
-      style={{ "--loader-logo": `url("${logo}")` } as React.CSSProperties}
+      style={{ "--loader-logo": `url("${logo}")` } as CSSProperties}
     >
       <div className="site-loader-core">
         <div className="site-loader-mark" aria-hidden="true">
