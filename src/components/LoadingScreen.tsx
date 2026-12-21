@@ -3,12 +3,13 @@ import logo from "@/assets/breatherise-logo.png";
 
 type LoadingScreenProps = {
   onSeal: () => void;
+  phase: "loading" | "seal" | "exit" | "done";
 };
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const easeInOutSine = (value: number) => -(Math.cos(Math.PI * clamp01(value)) - 1) / 2;
 
-export function LoadingScreen({ onSeal }: LoadingScreenProps) {
+export function LoadingScreen({ onSeal, phase }: LoadingScreenProps) {
   const loaderRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
 
@@ -68,7 +69,7 @@ export function LoadingScreen({ onSeal }: LoadingScreenProps) {
   }, [onSeal]);
 
   return (
-    <div ref={loaderRef} className="site-loader" role="status" aria-live="polite" aria-label="Loading BreatheRise">
+    <div ref={loaderRef} className="site-loader" data-phase={phase} role="status" aria-live="polite" aria-label="Loading BreatheRise">
       <div className="site-loader-core">
         <div className="site-loader-glow">
           <div className="site-loader-logo" style={{ "--loader-logo": `url("${logo}")` } as React.CSSProperties}>
