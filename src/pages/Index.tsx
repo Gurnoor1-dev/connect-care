@@ -132,63 +132,23 @@ export default function Index() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[560px]">
-            <div className="relative overflow-hidden rounded-[2.25rem] border border-primary/10 bg-card p-4 shadow-[0_35px_80px_-45px_oklch(0.3_0.07_165/55%)]">
-              <div className="rounded-[1.8rem] bg-secondary/65 p-6 sm:p-8">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                      A gentle starting point
-                    </p>
-                    <h2 className="mt-2 text-2xl font-semibold">What would help today?</h2>
-                  </div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-background text-primary shadow-sm">
-                    <HeartHandshake className="h-5 w-5" />
-                  </div>
-                </div>
-
-                <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                  {supportAreas.slice(0, 4).map((item) => (
-                    <div
-                      key={item.label}
-                      className="flex items-center gap-3 rounded-2xl border border-border/70 bg-background/80 p-4 transition-transform hover:-translate-y-0.5"
-                    >
-                      <span className="text-xl">{item.icon}</span>
-                      <span className="text-sm font-medium">{item.label}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-5 rounded-2xl bg-primary p-5 text-primary-foreground">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-                      <Sparkles className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold">You don't have to figure it out alone.</p>
-                      <p className="mt-0.5 text-xs text-primary-foreground/70">
-                        Take the first small step when you're ready.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+            <div className="group relative aspect-[4/5] overflow-hidden rounded-[2.25rem] border border-primary/10 bg-secondary shadow-[0_35px_80px_-45px_oklch(0.3_0.07_165/55%)]">
+              <img
+                src="https://images.unsplash.com/photo-1550831107-1553da8c8464?q=80&w=1287&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                alt="Healthcare professional in a clinical setting. Image owner: JC Gellidon — https://unsplash.com/@jcgellidon"
+                fetchPriority="high"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-foreground/55 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-6 text-white sm:p-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">A space to feel heard</p>
+                <p className="mt-2 max-w-sm text-2xl font-semibold leading-tight sm:text-3xl">Care begins with a conversation.</p>
               </div>
             </div>
-
-            <div className="absolute -bottom-5 -left-5 hidden rounded-2xl border border-border/70 bg-background/95 px-4 py-3 shadow-card sm:flex sm:items-center sm:gap-3">
-              <div className="flex -space-x-2">
-                {["P", "M", "C"].map((letter) => (
-                  <span
-                    key={letter}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-accent text-xs font-bold text-primary"
-                  >
-                    {letter}
-                  </span>
-                ))}
-              </div>
-              <div>
-                <p className="text-xs font-semibold">A growing community</p>
-                <p className="text-[11px] text-muted-foreground">finding better ways forward</p>
-              </div>
+            <div className="absolute -bottom-5 -left-5 hidden rounded-2xl border border-border/70 bg-background/95 px-4 py-3 shadow-card sm:block">
+              <p className="text-xs font-semibold">Thoughtful support,</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">at your own pace.</p>
             </div>
           </div>
         </div>
