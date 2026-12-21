@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import Index from "@/pages/Index";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -8,7 +9,6 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-const Index = lazy(() => import("@/pages/Index"));
 const HowItWorks = lazy(() => import("@/pages/HowItWorks"));
 const Specialists = lazy(() => import("@/pages/Specialists"));
 const BookAppointment = lazy(() => import("@/pages/BookAppointment"));
@@ -96,7 +96,7 @@ const App = () => {
       <AuthProvider>
         <TooltipProvider>
           <Toaster richColors position="top-right" />
-          {loading && <LoadingScreen onSeal={beginExit} />}
+          {loading && <LoadingScreen onSeal={beginExit} phase={introPhase} />}
           <div className="site-loader-world" data-intro={introPhase}>
             <BrowserRouter>
               <ScrollToTop />
