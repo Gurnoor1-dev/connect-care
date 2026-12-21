@@ -94,7 +94,7 @@ const App = () => {
   }, []);
 
   return (
-  <ThemeProvider><AuthProvider><TooltipProvider><Toaster richColors position="top-right" />{isLoading && <LoadingScreen onComplete={finishLoading} />}<BrowserRouter><ScrollToTop /><Suspense fallback={null}><Routes>
+  <ThemeProvider><AuthProvider><TooltipProvider><Toaster richColors position="top-right" />{isLoading && <LoadingScreen onComplete={finishLoading} />}<BrowserRouter><ScrollToTop /><Suspense fallback={isLoading ? null : <LoadingScreen onComplete={() => undefined} />}><Routes>
     <Route element={<PublicLayout />}>
       <Route path="/" element={<Index />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
