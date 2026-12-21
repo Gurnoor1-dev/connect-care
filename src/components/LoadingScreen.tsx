@@ -1,67 +1,90 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import logo from "@/assets/breatherise-logo.png";
 
-type LoadingScreenProps = { onComplete: () => void };
+type LoadingScreenProps = {
+  onSeal: () => void;
+};
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const easeInOutSine = (value: number) => -(Math.cos(Math.PI * clamp01(value)) - 1) / 2;
 
-export function LoadingScreen({ onComplete }: LoadingScreenProps) {
-  const [progress, setProgress] = useState(0);
+export function LoadingScreen({ onSeal }: LoadingScreenProps) {
+  const loaderRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    let frame = 0;
-    let finishTimer: ReturnType<typeof setTimeout> | undefined;
-    const startedAt = performance.now();
-    const fillDuration = 4800;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const minDuration = reduceMotion ? 700 : 1650;
+    const maxWait = reduceMotion ? 1800 : 4500;
+    let ready = false;
     let cancelled = false;
+    let raf = 0;
+    let progress = 0;
+    const startedAt = performance.now();
+    let previousAt = startedAt;
 
-    const paint = (now: number) => {
-      if (cancelled) return;
-      const elapsed = now - startedAt;
-      const eased = easeInOutSine(elapsed / fillDuration);
-      // The easing curve itself provides the soft acceleration and deceleration;
-      // no random jumps or late catch-up are needed.
-      setProgress(Math.min(99, Math.floor(eased * 99)));
+    const imageReady = new Image();
+    imageReady.src = logo;
+    const imagePromise = imageReady.decode().catch(() => undefined);
+    const fontsPromise = document.fonts?.ready ?? Promise.resolve();
+    const windowPromise = document.readyState === "complete"
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
+    Promise.all([imagePromise, fontsPromise, windowPromise]).then(() => { ready = true; });
 
-      if (elapsed < 5000) {
-        frame = requestAnimationFrame(paint);
-      } else {
-        setProgress(100);
-        finishTimer = setTimeout(onComplete, 180);
+    const hardCap = window.setTimeout(() => { ready = true; }, maxWait);
+    const paint = (value: number) => {
+      loaderRef.current?.style.setProperty("--p", value.toFixed(4));
+      if (counterRef.current) {
+        counterRef.current.textContent = String(Math.min(100, Math.floor(value * 100 + 0.0001)));
       }
     };
 
-    frame = requestAnimationFrame(paint);
+    const tick = (now: number) => {
+      if (cancelled) return;
+      const dt = Math.min(64, now - previousAt);
+      previousAt = now;
+      const timeProgress = easeInOutSine((now - startedAt) / minDuration);
+      const target = ready ? timeProgress : Math.min(timeProgress, 0.9);
+      progress += (target - progress) * (1 - Math.exp(-dt / 140));
+
+      if (ready && timeProgress >= 1 && progress > 0.996) {
+        paint(1);
+        window.clearTimeout(hardCap);
+        onSeal();
+        return;
+      }
+      paint(progress);
+      raf = requestAnimationFrame(tick);
+    };
+
+    paint(0);
+    raf = requestAnimationFrame(tick);
     return () => {
       cancelled = true;
-      cancelAnimationFrame(frame);
-      if (finishTimer) clearTimeout(finishTimer);
+      cancelAnimationFrame(raf);
+      window.clearTimeout(hardCap);
     };
-  }, [onComplete]);
+  }, [onSeal]);
 
   return (
-    <div
-      className="site-loader"
-      role="status"
-      aria-live="polite"
-      aria-label={`Loading BreatheRise, ${progress} percent`}
-      style={{ "--loader-logo": `url("${logo}")` } as CSSProperties}
-    >
+    <div ref={loaderRef} className="site-loader" role="status" aria-live="polite" aria-label="Loading BreatheRise">
       <div className="site-loader-core">
-        <div className="site-loader-mark" aria-hidden="true">
-          <div className="site-loader-base" />
-          <div className="site-loader-fill" style={{ transform: `translateY(${100 - progress}%)` }}>
-            <i className="site-loader-wave site-loader-wave-back" />
-            <i className="site-loader-wave site-loader-wave-front" />
-            <div className="site-loader-water" />
+        <div className="site-loader-glow">
+          <div className="site-loader-logo" style={{ "--loader-logo": `url("${logo}")` } as React.CSSProperties}>
+            <div className="site-loader-base" />
+            <div className="site-loader-water">
+              <i className="site-loader-wave site-loader-wave-back" />
+              <i className="site-loader-wave site-loader-wave-front" />
+              <div className="site-loader-water-body" />
+            </div>
           </div>
         </div>
-        <div className="site-loader-meta">
-          <span className="site-loader-count">{progress}<b>%</b></span>
-          <small>Preparing your space</small>
-        </div>
       </div>
+      <p className="site-loader-meta" aria-hidden="true">
+        <span className="site-loader-count"><span ref={counterRef}>0</span><b>%</b></span>
+        <small>Preparing your space</small>
+      </p>
     </div>
   );
 }
