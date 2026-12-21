@@ -7,33 +7,29 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const startedAt = Date.now();
     let timeout: ReturnType<typeof setTimeout>;
     let stopped = false;
 
+    const finish = setTimeout(() => {
+      setProgress(100);
+      onComplete();
+    }, 5000);
+
     const tick = () => {
       if (stopped) return;
-      const elapsed = Date.now() - startedAt;
-      if (elapsed >= 5000) {
-        setProgress(100);
-        onComplete();
-        return;
-      }
-
-      // Keep the opening moment quiet, then use irregular, natural-looking jumps.
-      if (elapsed > 1150) {
-        setProgress((current) => {
-          const next = Math.min(96, current + Math.round(3 + Math.random() * 13));
-          return Math.max(current, next);
-        });
-      }
+      setProgress((current) => {
+        if (current === 0) return Math.round(8 + Math.random() * 42);
+        return Math.min(96, current + Math.round(3 + Math.random() * 13));
+      });
       timeout = setTimeout(tick, 180 + Math.random() * 260);
     };
 
+    // The first percentage is intentionally delayed and varies on every visit.
     timeout = setTimeout(tick, 1250 + Math.random() * 650);
     return () => {
       stopped = true;
       clearTimeout(timeout);
+      clearTimeout(finish);
     };
   }, [onComplete]);
 
