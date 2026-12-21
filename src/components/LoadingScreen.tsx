@@ -15,7 +15,7 @@ export function LoadingScreen({ onSeal, phase }: LoadingScreenProps) {
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const minDuration = reduceMotion ? 700 : 1650;
+    const minDuration = reduceMotion ? 700 : 2500;
     const maxWait = reduceMotion ? 1800 : 4500;
     let ready = false;
     let cancelled = false;
