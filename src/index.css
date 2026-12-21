@@ -216,7 +216,7 @@ html.scrolling-up :where(header, nav) {
 }
 
 
-/* BreatheRise intro — NEX-inspired liquid logo reveal. */
+/* BreatheRise intro — enlarged NEX-style flowing liquid logo reveal. */
 .site-loader {
   --loader-logo: none;
   position: fixed;
@@ -233,53 +233,71 @@ html.scrolling-up :where(header, nav) {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 43%, rgba(255,255,255,.075), transparent 42%);
+  background: radial-gradient(ellipse at 50% 43%, rgba(255,255,255,.075), transparent 48%);
   pointer-events: none;
 }
-.site-loader-core { position: relative; display: grid; justify-items: center; }
+.site-loader-core {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
 .site-loader-mark {
   position: relative;
-  width: min(86vw, 440px);
+  width: min(94vw, 680px);
   aspect-ratio: 2.72 / 1;
   overflow: hidden;
   -webkit-mask: var(--loader-logo) center / contain no-repeat;
   mask: var(--loader-logo) center / contain no-repeat;
-  filter: drop-shadow(0 0 22px rgba(255,255,255,.08));
+  filter: drop-shadow(0 0 28px rgba(255,255,255,.10));
 }
 .site-loader-base {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #f0f1ed, #dfe3de);
+  background: linear-gradient(180deg, #f1f2ef 0%, #e7eae6 100%);
 }
 .site-loader-fill {
   position: absolute;
   inset: 0;
-  transition: none;
+  overflow: hidden;
   will-change: transform;
 }
 .site-loader-wave {
   position: absolute;
   z-index: 2;
-  top: -5px;
+  top: -10px;
   left: 0;
-  width: 200%;
-  height: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 10Q15 0 30 10T60 10T90 10T120 10V20H0Z'/%3E%3C/svg%3E") repeat-x;
+  width: 240%;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 12C13 12 18 2 32 2S51 22 64 22 83 2 96 2s19 20 32 20 19-10 32-10V24H0Z'/%3E%3C/svg%3E") repeat-x;
   background-size: 50% 100%;
-  animation: site-loader-wave 3.4s linear infinite;
+  animation: site-loader-flow 2.7s linear infinite;
 }
-.site-loader-wave-back { top: -7px; opacity: .42; animation-duration: 5.2s; animation-direction: reverse; }
+.site-loader-wave-back {
+  top: -13px;
+  opacity: .5;
+  animation-duration: 4.1s;
+  animation-direction: reverse;
+  transform: translateX(-10%);
+}
+.site-loader-wave-front {
+  opacity: .98;
+  animation-duration: 2.35s;
+}
 .site-loader-water {
   position: absolute;
-  inset: 3px 0 0;
-  background: linear-gradient(180deg, #fff 0%, #f8faf8 100%);
+  inset: 9px 0 0;
+  background: linear-gradient(180deg, #fff 0%, #fbfcfb 48%, #f4f7f4 100%);
 }
-@keyframes site-loader-wave { to { transform: translateX(-50%); } }
+@keyframes site-loader-flow {
+  from { background-position-x: 0; }
+  to { background-position-x: -50%; }
+}
 .site-loader-meta {
   display: grid;
   justify-items: center;
   gap: 10px;
-  margin-top: 30px;
+  margin-top: 34px;
   text-align: center;
 }
 .site-loader-count {
@@ -297,8 +315,8 @@ html.scrolling-up :where(header, nav) {
 }
 @keyframes loader-appear { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 480px) {
-  .site-loader-mark { width: min(88vw, 370px); }
-  .site-loader-meta { margin-top: 25px; }
+  .site-loader-mark { width: 94vw; }
+  .site-loader-meta { margin-top: 27px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-loader-wave { animation: none; }
