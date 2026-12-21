@@ -215,3 +215,28 @@ html.scrolling-up :where(header, nav) {
   }
 }
 
+
+/* Liquid fill treatment for the BreatheRise startup mark. */
+.loader-water {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--teal) 88%, white), var(--primary));
+  -webkit-mask-image: linear-gradient(#000, #000);
+  mask-image: linear-gradient(#000, #000);
+}
+.loader-water::before {
+  content: "";
+  position: absolute;
+  left: -12%;
+  top: -9px;
+  width: 124%;
+  height: 18px;
+  border-radius: 45%;
+  background: color-mix(in oklab, var(--teal) 85%, white);
+  animation: loader-wave 2.8s ease-in-out infinite alternate;
+}
+@keyframes loader-wave {
+  from { transform: translateX(-3%) rotate(-2deg); }
+  to { transform: translateX(3%) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-water::before { animation: none; }
+}
