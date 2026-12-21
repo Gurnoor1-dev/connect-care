@@ -216,8 +216,9 @@ html.scrolling-up :where(header, nav) {
 }
 
 
-/* BreatheRise intro — enlarged NEX-style flowing liquid logo reveal. */
+/* BreatheRise intro — exact NEX liquid-fill mechanics with a BreatheRise wordmark mask. */
 .site-loader {
+  --p: 0;
   --loader-logo: none;
   position: fixed;
   inset: 0;
@@ -225,100 +226,98 @@ html.scrolling-up :where(header, nav) {
   display: grid;
   place-items: center;
   overflow: hidden;
+  pointer-events: none;
   background: #080b0a;
   color: #f3f5f2;
-  animation: loader-appear 420ms ease-out both;
+  opacity: 1;
+  transition: opacity .68s cubic-bezier(.23,1,.32,1);
 }
-.site-loader::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 43%, rgba(255,255,255,.075), transparent 48%);
-  pointer-events: none;
-}
-.site-loader-core {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  width: 100%;
-}
-.site-loader-mark {
+.site-loader[data-phase="exit"] { opacity: 0; }
+.site-loader-core { position: relative; z-index: 2; transition: opacity .35s ease, transform .55s cubic-bezier(.23,1,.32,1); }
+.site-loader-glow { filter: drop-shadow(0 0 calc(var(--p) * 28px) rgba(255,255,255,calc(var(--p) * .38))); }
+.site-loader-logo {
   position: relative;
   width: min(94vw, 680px);
   aspect-ratio: 2.72 / 1;
   overflow: hidden;
   -webkit-mask: var(--loader-logo) center / contain no-repeat;
   mask: var(--loader-logo) center / contain no-repeat;
-  filter: drop-shadow(0 0 28px rgba(255,255,255,.10));
 }
-.site-loader-base {
+.site-loader-base { position: absolute; inset: 0; background: linear-gradient(180deg,#3d434a,#2a2f35); }
+.site-loader-water {
+  --w: calc(5px + (1 - var(--p)) * 11px);
   position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #f1f2ef 0%, #e7eae6 100%);
-}
-.site-loader-fill {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  will-change: transform;
+  left: 0;
+  right: 0;
+  top: calc(var(--w) * -1);
+  height: calc(100% + var(--w));
+  transform: translateY(calc((1 - var(--p)) * 100%));
 }
 .site-loader-wave {
   position: absolute;
-  z-index: 2;
-  top: -10px;
   left: 0;
-  width: 240%;
-  height: 20px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 12C13 12 18 2 32 2S51 22 64 22 83 2 96 2s19 20 32 20 19-10 32-10V24H0Z'/%3E%3C/svg%3E") repeat-x;
+  top: 0;
+  width: 200%;
+  height: var(--w);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 10Q15 0 30 10T60 10T90 10T120 10V20H0Z'/%3E%3C/svg%3E") repeat-x;
   background-size: 50% 100%;
-  animation: site-loader-flow 2.7s linear infinite;
+  animation: site-loader-wave 2.6s linear infinite;
 }
-.site-loader-wave-back {
-  top: -13px;
-  opacity: .5;
-  animation-duration: 4.1s;
-  animation-direction: reverse;
-  transform: translateX(-10%);
-}
-.site-loader-wave-front {
-  opacity: .98;
-  animation-duration: 2.35s;
-}
-.site-loader-water {
-  position: absolute;
-  inset: 9px 0 0;
-  background: linear-gradient(180deg, #fff 0%, #fbfcfb 48%, #f4f7f4 100%);
-}
-@keyframes site-loader-flow {
-  from { background-position-x: 0; }
-  to { background-position-x: -50%; }
-}
+.site-loader-wave-back { opacity: .45; animation-duration: 4.2s; animation-direction: reverse; }
+.site-loader-water-body { position: absolute; left: 0; right: 0; top: calc(var(--w) - 1px); bottom: 0; background: linear-gradient(180deg,#fff,#eef1ee); }
+@keyframes site-loader-wave { to { transform: translateX(-50%); } }
 .site-loader-meta {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + min(31vw, 155px) + 35px);
+  transform: translateX(-50%);
   display: grid;
   justify-items: center;
-  gap: 10px;
-  margin-top: 34px;
+  gap: 8px;
   text-align: center;
+  transition: opacity .4s;
 }
-.site-loader-count {
-  color: #fff;
-  font: 500 13px/1 'DM Mono', ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .07em;
+.site-loader-count { font: 500 15px/1 'DM Mono',ui-monospace,monospace; letter-spacing: .06em; color: #fff; font-variant-numeric: tabular-nums; }
+.site-loader-count b { font-weight: 500; opacity: .5; margin-left: 1px; }
+.site-loader-meta small { font: 400 10px/1 'DM Mono',ui-monospace,monospace; letter-spacing: .24em; text-transform: uppercase; color: rgba(226,240,232,.58); }
+.site-loader[data-phase="seal"] .site-loader-meta,
+.site-loader[data-phase="exit"] .site-loader-meta { opacity: 0; }
+.site-loader-world {
+  --site-window-w: min(94vw, 760px);
+  --site-window-h: min(62vw, 310px);
+  position: relative;
+  z-index: 1;
 }
-.site-loader-count b { margin-left: 2px; font-weight: 500; opacity: .48; }
-.site-loader-meta small {
-  color: rgba(226,240,232,.58);
-  font: 400 9px/1 'DM Mono', ui-monospace, monospace;
-  letter-spacing: .2em;
-  text-transform: uppercase;
+.site-loader-world[data-intro="loading"] {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  clip-path: inset(50vh 50vw round 0);
+  clip-path: inset(50svh 50vw round 0);
 }
-@keyframes loader-appear { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 480px) {
-  .site-loader-mark { width: 94vw; }
-  .site-loader-meta { margin-top: 27px; }
+.site-loader-world[data-intro="seal"] {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  clip-path: inset(calc(50svh - var(--site-window-h) / 2) calc(50vw - var(--site-window-w) / 2) round 28px);
+  transition: clip-path .55s cubic-bezier(.23,1,.32,1);
+}
+.site-loader-world[data-intro="exit"] {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  clip-path: inset(0 round 0);
+  transition: clip-path .68s cubic-bezier(.23,1,.32,1);
+}
+.site-loader-world[data-intro="done"] { clip-path: none; }
+@media (max-width: 640px) {
+  .site-loader-logo { width: 94vw; }
+  .site-loader-meta { top: calc(50% + 18vw + 34px); }
+  .site-loader-world[data-intro="seal"] {
+    clip-path: inset(calc(50svh - 26vw) 3vw round 22px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-loader-wave { animation: none; }
-  .site-loader { animation-duration: .01ms; }
+  .site-loader, .site-loader-world[data-intro="seal"], .site-loader-world[data-intro="exit"] { transition-duration: .01ms; }
 }
