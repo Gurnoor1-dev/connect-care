@@ -3,63 +3,71 @@ import logo from "@/assets/breatherise-logo.png";
 
 type LoadingScreenProps = { onComplete: () => void };
 
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const easeInOutSine = (value: number) => -(Math.cos(Math.PI * clamp01(value)) - 1) / 2;
+
 export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-    let stopped = false;
+    let frame = 0;
+    let finishTimer: ReturnType<typeof setTimeout> | undefined;
+    let last = 0;
+    let current = 0;
+    const startedAt = performance.now();
+    const fillDuration = 4550;
+    let cancelled = false;
 
-    const finish = setTimeout(() => {
-      setProgress(100);
-      onComplete();
-    }, 5000);
+    const paint = (now: number) => {
+      if (cancelled) return;
+      const elapsed = now - startedAt;
+      const target = easeInOutSine(elapsed / fillDuration) * 0.985;
+      const delta = last ? Math.min(64, now - last) : 16;
+      last = now;
 
-    const tick = () => {
-      if (stopped) return;
-      setProgress((current) => {
-        if (current === 0) return Math.round(8 + Math.random() * 42);
-        return Math.min(96, current + Math.round(3 + Math.random() * 13));
-      });
-      timeout = setTimeout(tick, 180 + Math.random() * 260);
+      // Follow the eased target with a damped spring so the water and counter
+      // move continuously rather than jumping between random percentages.
+      current += (target - current) * (1 - Math.exp(-delta / 115));
+      if (elapsed >= fillDuration && current > 0.982) current = 0.985;
+      setProgress(Math.min(99, Math.floor(current * 100)));
+
+      if (elapsed < 4850) {
+        frame = requestAnimationFrame(paint);
+      } else {
+        setProgress(100);
+        finishTimer = setTimeout(onComplete, 180);
+      }
     };
 
-    // The first percentage is intentionally delayed and varies on every visit.
-    timeout = setTimeout(tick, 1250 + Math.random() * 650);
+    frame = requestAnimationFrame(paint);
     return () => {
-      stopped = true;
-      clearTimeout(timeout);
-      clearTimeout(finish);
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      if (finishTimer) clearTimeout(finishTimer);
     };
   }, [onComplete]);
 
   return (
     <div
-      className="site-loader fixed inset-0 z-[100] flex min-h-screen items-center justify-center overflow-hidden bg-background px-6"
+      className="site-loader"
       role="status"
       aria-live="polite"
       aria-label={`Loading BreatheRise, ${progress} percent`}
+      style={{ "--loader-logo": `url("${logo}")` } as React.CSSProperties}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,var(--visual-glow-a),transparent_48%)]" />
-      <div className="relative flex w-full max-w-xs flex-col items-center">
-        <div className="relative h-24 w-64 overflow-hidden sm:h-28 sm:w-72">
-          <img src={logo} alt="BreatheRise logo" className="absolute inset-0 h-full w-full object-contain opacity-25" />
-          <div
-            className="absolute inset-0 overflow-hidden"
-            style={{ clipPath: `inset(${100 - progress}% 0 0 0)` }}
-          >
-            <img src={logo} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-contain" />
-            <div className="loader-water absolute inset-x-0 bottom-0 h-[38%] opacity-45" />
+      <div className="site-loader-core">
+        <div className="site-loader-mark" aria-hidden="true">
+          <div className="site-loader-base" />
+          <div className="site-loader-fill" style={{ transform: `translateY(${100 - progress}%)` }}>
+            <i className="site-loader-wave site-loader-wave-back" />
+            <i className="site-loader-wave site-loader-wave-front" />
+            <div className="site-loader-water" />
           </div>
         </div>
-        <div className="mt-9 flex w-full items-center justify-between text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          <span>Preparing your space</span>
-          <span className="tabular-nums text-primary">{progress}%</span>
+        <div className="site-loader-meta">
+          <span className="site-loader-count">{progress}<b>%</b></span>
+          <small>Preparing your space</small>
         </div>
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-primary/10">
-          <div className="h-full rounded-full bg-gradient-brand transition-[width] duration-300 ease-out" style={{ width: `${progress}%` }} />
-        </div>
-        <p className="mt-5 text-xs text-muted-foreground">A calmer way forward starts here.</p>
       </div>
     </div>
   );
