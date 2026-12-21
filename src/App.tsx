@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -82,8 +83,18 @@ const ScrollToTop = () => {
   return null;
 };
 
-const App = () => (
-  <ThemeProvider><AuthProvider><TooltipProvider><Toaster richColors position="top-right" /><BrowserRouter><ScrollToTop /><Suspense fallback={null}><Routes>
+const App = () => {
+  const [isLoading, setIsLoading] = useState(true);
+  const finishLoading = useCallback(() => setIsLoading(false), []);
+
+  useEffect(() => {
+    const hero = new Image();
+    hero.fetchPriority = "high";
+    hero.src = "https://images.unsplash.com/photo-1550831107-1553da8c8464?q=80&w=1287&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+  }, []);
+
+  return (
+  <ThemeProvider><AuthProvider><TooltipProvider><Toaster richColors position="top-right" />{isLoading && <LoadingScreen onComplete={finishLoading} />}<BrowserRouter><ScrollToTop /><Suspense fallback={null}><Routes>
     <Route element={<PublicLayout />}>
       <Route path="/" element={<Index />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
