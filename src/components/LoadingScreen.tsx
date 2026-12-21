@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import logo from "@/assets/breatherise-logo.png";
 
 type LoadingScreenProps = {
@@ -72,7 +72,7 @@ export function LoadingScreen({ onSeal, phase }: LoadingScreenProps) {
     <div ref={loaderRef} className="site-loader" data-phase={phase} role="status" aria-live="polite" aria-label="Loading BreatheRise">
       <div className="site-loader-core">
         <div className="site-loader-glow">
-          <div className="site-loader-logo" style={{ "--loader-logo": `url("${logo}")` } as React.CSSProperties}>
+          <div className="site-loader-logo" style={{ "--loader-logo": `url("${logo}")` } as CSSProperties}>
             <div className="site-loader-base" />
             <div className="site-loader-water">
               <i className="site-loader-wave site-loader-wave-back" />
