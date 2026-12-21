@@ -70,6 +70,7 @@ export function LoadingScreen({ onSeal, phase }: LoadingScreenProps) {
 
   return (
     <div ref={loaderRef} className="site-loader" data-phase={phase} role="status" aria-live="polite" aria-label="Loading BreatheRise">
+      <div className="site-loader-frame" aria-hidden="true" />
       <div className="site-loader-core">
         <div className="site-loader-glow">
           <div className="site-loader-logo" style={{ "--loader-logo": `url("${logo}")` } as CSSProperties}>
